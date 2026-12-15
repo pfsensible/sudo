@@ -1,11 +1,6 @@
-# Template Instructions
+# Ansible Collection - pfsensible.sudo
 
-This is a template repository.  Use it to create a new collection in the pfsenible namespace.
-Search files for @COLLECTION@ and @PACKAGE@ and replace as appropropriate.  Remove this section when done.
-
-# Ansible Collection - pfsensible.@COLLECTION@
-
-This is a set of modules to allow you to configure @PACKAGE@ on pfSense firewalls with ansible.
+This is a set of modules to allow you to configure sudo on pfSense firewalls with ansible.
 
 ## Installation using ansible galaxy
 
@@ -14,13 +9,13 @@ This collection requires ansible-core 2.14 or later.
 To install:
 
 ```
-ansible-galaxy collection install pfsensible.@COLLECTION@
+ansible-galaxy collection install pfsensible.sudo
 ```
 
 Optionally, you can specify the path of the collection installation with the `-p` option.
 
 ```
-ansible-galaxy collection install pfsensible.@COLLECTION@ -p ./collections
+ansible-galaxy collection install pfsensible.sudo -p ./collections
 ```
 
 Additionally, you can set the `collections_paths` option in your `ansible.cfg` file to automatically designate install locations.
@@ -42,7 +37,7 @@ ansible_python_interpreter: /usr/local/bin/python3.11
 
 Modules must run as root in order to make changes to the system.  By default pfSense does not have sudo capability so `become` will not work.  You can install it with:
 ```
-  - name: "Install packages"
+  - name: Install pfSense sudo package
     package:
       name:
         - pfSense-pkg-sudo
@@ -50,19 +45,11 @@ Modules must run as root in order to make changes to the system.  By default pfS
 ```
 and then configure sudo so that your user has permission to use sudo.
 
-This package assumes that the @PACKAGE@ pfSense package has been installed.
-```
-  - name: Install @PACKAGE@
-    package:
-      name:
-        - pfSense-pkg-@PACKAGE@
-      state: present
-```
-
 ## Modules
 The following modules are currently available:
 
-* [pfsense_@COLLECTION@](plugins/modules/pfsense_MODULE.py) for configuring @PACKAGE@
+* [pfsense_sudo_advanced](plugins/modules/pfsense_sudo_advanced.py) controls where sudo includes custom configuration.
+* [pfsense_sudo_entry](plugins/modules/pfsense_sudo_entry.py) manages user and group permissions.
 
 ## License
 

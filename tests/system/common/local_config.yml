@@ -1,0 +1,34 @@
+---
+- name: Require the disposable appliance marker
+  ansible.builtin.command: test -f /root/pfsensible-ci-appliance
+  changed_when: false
+
+- name: Stop Nexus and disable it on subsequent boots of the disposable appliance
+  ansible.builtin.shell: |
+    set -eu
+    controller=/usr/local/etc/rc.d/pfnet-controller
+    if [ -x "$controller" ]; then
+      if [ "$(/usr/sbin/sysrc -n pfnet_controller_enable 2>/dev/null || true)" != NO ]; then
+        /usr/sbin/sysrc pfnet_controller_enable=NO
+        echo nexus_disabled
+      fi
+      if "$controller" onestatus >/dev/null 2>&1; then
+        "$controller" onestop
+        echo nexus_stopped
+      fi
+    fi
+  register: nexus_service
+  changed_when: "'nexus_disabled' in nexus_service.stdout_lines or 'nexus_stopped' in nexus_service.stdout_lines"
+
+- name: Require that Nexus is not serving the appliance configuration
+  ansible.builtin.command:
+    argv:
+      - /usr/local/bin/php
+      - -r
+      - >-
+        require_once('/etc/inc/config.inc');
+        if (function_exists('pfnet_controller_ready') && pfnet_controller_ready() !== false) {
+            fwrite(STDERR, "The appliance must use local config.xml for the system tests.\n");
+            exit(1);
+        }
+  changed_when: false

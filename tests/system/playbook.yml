@@ -6,9 +6,59 @@
     - name: Wait for appliance startup to finish
       ansible.builtin.import_tasks: common/wait_ready.yml
 
+    - name: Use local XML configuration on the disposable appliance
+      ansible.builtin.import_tasks: common/local_config.yml
+
     - name: Verify Ansible can execute a module on the appliance
       ansible.builtin.ping:
 
     - name: Prepare the collection's pfSense package
       ansible.builtin.include_tasks: common/install_package.yml
       when: system_package | default('') | length > 0
+
+    - name: Check sudo on the disposable appliance
+      when: system_package | default('') == 'pfSense-pkg-sudo'
+      block:
+        - name: Add a command for wheel
+          pfsensible.sudo.pfsense_sudo_entry: &permission
+            username: group:wheel
+            runas: user:root
+            nopasswd: false
+            cmdlist: /usr/bin/id
+
+        - name: Include custom settings before entries
+          pfsensible.sudo.pfsense_sudo_advanced:
+            add_includedir: include_start
+
+        - name: Verify the entry survived the settings change
+          pfsensible.sudo.pfsense_sudo_entry: *permission
+          register: repeated
+
+        - name: Confirm the exact match was unchanged
+          ansible.builtin.assert:
+            that: repeated is not changed
+
+        - name: Update the password requirement
+          pfsensible.sudo.pfsense_sudo_entry:
+            keys: [username, cmdlist]
+            username: group:wheel
+            cmdlist: /usr/bin/id
+            nopasswd: true
+
+        - name: Read generated permissions
+          ansible.builtin.command: cat /usr/local/etc/sudoers
+          register: permissions
+          changed_when: false
+
+        - name: Verify the include position and updated grant
+          ansible.builtin.assert:
+            that:
+              - permissions.stdout_lines[0] == '#includedir /usr/local/etc/sudoers.d'
+              - "'%wheel ALL=(root) NOPASSWD: /usr/bin/id' in permissions.stdout_lines"
+
+        - name: Remove the test entry
+          pfsensible.sudo.pfsense_sudo_entry:
+            keys: [username, cmdlist]
+            username: group:wheel
+            cmdlist: /usr/bin/id
+            state: absent

@@ -24,4 +24,19 @@
 
     - name: Install {{ system_package }} from the appliance package repository
       ansible.builtin.command:
-        argv: [/usr/local/sbin/pkg-static, -o, FETCH_TIMEOUT=20, -o, FETCH_RETRY=2, install, -U, -y, "{{ system_package }}"]
+        argv:
+          - /usr/local/sbin/pkg-static
+          - -o
+          - FETCH_TIMEOUT=20
+          - -o
+          - FETCH_RETRY=2
+          # Allow pkg to rebuild a catalogue that became unusable after the refresh.
+          - -o
+          - REPO_AUTOUPDATE=yes
+          - install
+          - -y
+          - "{{ system_package }}"
+      register: package_install
+      until: package_install.rc == 0
+      retries: 3
+      delay: 5
