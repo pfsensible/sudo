@@ -1,0 +1,31 @@
+objects:
+  role: {}
+plugins:
+  become: {}
+  cache: {}
+  callback: {}
+  cliconf: {}
+  connection: {}
+  eda_event_filter: {}
+  eda_event_source: {}
+  filter: {}
+  httpapi: {}
+  inventory: {}
+  lookup: {}
+  module:
+    pfsense_sudo_advanced:
+      description: Manage pfSense sudo Advanced Settings
+      name: pfsense_sudo_advanced
+      namespace: ''
+      version_added: 0.1.0
+    pfsense_sudo_entry:
+      description: Manage pfSense sudo permission entries
+      name: pfsense_sudo_entry
+      namespace: ''
+      version_added: 0.1.0
+  netconf: {}
+  shell: {}
+  strategy: {}
+  test: {}
+  vars: {}
+version: 0.1.0

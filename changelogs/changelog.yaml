@@ -1,0 +1,11 @@
+ancestor: null
+releases:
+  0.1.0:
+    modules:
+    - description: Manage pfSense sudo Advanced Settings.
+      name: pfsense_sudo_advanced
+      namespace: ''
+    - description: Manage pfSense sudo permission entries.
+      name: pfsense_sudo_entry
+      namespace: ''
+    release_date: '2026-12-17'
